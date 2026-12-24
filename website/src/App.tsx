@@ -503,6 +503,38 @@ function App() {
                 <article className="story-card" key={card.folderName}>
                   <div className="story-copy">
                     <div className="story-editor">
+                      <div className="story-card-tools">
+                        <span className="story-card-number">Card {card.folderName}</span>
+                        <label className="change-image-button">
+                          Change image
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(event) => {
+                              const file = event.target.files?.[0]
+                              if (!file) return
+
+                              const previousCard = cards.find(
+                                (currentCard) => currentCard.folderName === card.folderName,
+                              )
+                              if (previousCard?.imageUrl) URL.revokeObjectURL(previousCard.imageUrl)
+
+                              const imageUrl = URL.createObjectURL(file)
+                              setCards((currentCards) => currentCards.map((currentCard) => (
+                                currentCard.folderName === card.folderName
+                                  ? {
+                                    ...currentCard,
+                                    imageUrl,
+                                    imageBlob: file,
+                                    imageName: file.name,
+                                  }
+                                  : currentCard
+                              )))
+                              event.target.value = ''
+                            }}
+                          />
+                        </label>
+                      </div>
                       <label className="story-field story-heading-field">
                         <span>Header</span>
                         <input

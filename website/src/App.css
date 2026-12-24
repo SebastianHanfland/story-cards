@@ -434,6 +434,51 @@ button:disabled {
   margin-bottom: 13px;
 }
 
+.story-card-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.story-card-number {
+  color: var(--peach);
+  font: 700 11px/1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.change-image-button {
+  min-height: 32px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font: 700 11px/1 var(--sans);
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.change-image-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.change-image-button:hover,
+.change-image-button:focus-within {
+  color: var(--peach);
+  border-color: var(--peach);
+}
+
 .story-print-overrides {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
