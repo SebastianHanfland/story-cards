@@ -11,6 +11,15 @@ type StoryCard = {
   imageUrl?: string
 }
 
+function splitStoryText(text: string) {
+  const [heading = '', ...bodyLines] = text.split(/\r?\n/)
+
+  return {
+    heading: heading.trim() || 'No text found in this folder.',
+    body: bodyLines.join('\n').trim(),
+  }
+}
+
 function App() {
   const [folderCount, setFolderCount] = useState('10')
   const [error, setError] = useState('')
@@ -190,7 +199,11 @@ function App() {
           <div>
             <span className="step-label">02 / Review your set</span>
             <h2 id="upload-title">See your story cards</h2>
-            <p>Upload a completed ZIP to view each picture beside its text.</p>
+          <p>
+            Upload a completed ZIP to view each picture beside its text. The first
+            line of each <code>text.txt</code> becomes the heading; the lines below
+            it become the story text, including when you print the cards.
+          </p>
           </div>
           <label className="upload-button">
             <input
@@ -210,21 +223,25 @@ function App() {
 
         {cards.length > 0 && (
           <div className="story-card-grid">
-            {cards.map((card) => (
-              <article className="story-card" key={card.folderName}>
-                <div className="story-image">
-                  {card.imageUrl ? (
-                    <img src={card.imageUrl} alt={`Story card ${card.folderName}`} />
-                  ) : (
-                    <span>No picture found</span>
-                  )}
-                </div>
-                <div className="story-copy">
-                  <span className="card-number">{card.folderName}</span>
-                  <p>{card.text || 'No text found in this folder.'}</p>
-                </div>
-              </article>
-            ))}
+            {cards.map((card) => {
+              const { heading, body } = splitStoryText(card.text)
+
+              return (
+                <article className="story-card" key={card.folderName}>
+                  <div className="story-copy">
+                    <h3 className="story-title">{heading}</h3>
+                    {body && <p>{body}</p>}
+                  </div>
+                  <div className="story-image">
+                    {card.imageUrl ? (
+                      <img src={card.imageUrl} alt={`Story card ${card.folderName}`} />
+                    ) : (
+                      <span>No picture found</span>
+                    )}
+                  </div>
+                </article>
+              )
+            })}
           </div>
         )}
       </section>

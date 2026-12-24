@@ -294,7 +294,7 @@ button:disabled {
 
 .story-card {
   display: grid;
-  grid-template-columns: minmax(110px, 42%) 1fr;
+  grid-template-columns: 1fr minmax(110px, 42%);
   overflow: hidden;
   min-height: 180px;
   background: var(--card);
@@ -325,17 +325,15 @@ button:disabled {
   padding: 17px;
 }
 
-.card-number {
-  display: inline-block;
-  margin-bottom: 12px;
-  padding: 4px 7px;
-  color: var(--peach);
-  background: rgba(218, 112, 78, 0.1);
-  border-radius: 4px;
-  font: 700 11px/1 var(--mono);
+.story-title {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 19px;
+  line-height: 1.15;
 }
 
 .story-copy p {
+  margin: 0;
   color: var(--ink);
   font-size: 14px;
   line-height: 1.45;
@@ -436,7 +434,7 @@ footer {
     width: 201.5mm;
     height: 91mm;
     min-height: 91mm;
-    grid-template-columns: 66mm 135.5mm;
+    grid-template-columns: 135.5mm 66mm;
     gap: 0;
     overflow: hidden;
     background: #000;
@@ -473,13 +471,12 @@ footer {
     box-shadow: inset 0 0 12mm rgba(112, 64, 20, 0.13);
   }
 
-  .story-copy .card-number {
+  .story-title {
     margin-bottom: 5mm;
-    padding: 1.5mm 2mm;
-    color: #5b3b1b;
-    background: rgba(99, 60, 23, 0.12);
-    border-radius: 0;
-    font-size: 10pt;
+    color: #382817;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 21pt;
+    line-height: 1.15;
   }
 
   .story-copy p {
