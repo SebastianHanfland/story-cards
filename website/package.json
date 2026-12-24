@@ -1,6 +1,7 @@
 {
   "name": "website",
   "private": true,
+  "homepage": "https://sebastianhanfland.github.io/story-cards/",
   "version": "0.0.0",
   "type": "module",
   "scripts": {
