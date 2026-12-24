@@ -492,7 +492,7 @@ footer {
     grid-template-columns: 66mm 135.5mm;
     column-gap: 40mm;
     overflow: hidden;
-    background: #000;
+    background: #fff;
     border: 0;
     border-radius: 0;
     box-shadow: none;
