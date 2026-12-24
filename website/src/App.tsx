@@ -22,16 +22,45 @@ function splitStoryText(text: string) {
   }
 }
 
+function parsePastedCards(source: string) {
+  const lines = source.split(/\r?\n/)
+  const sections: { heading: string; bodyLines: string[] }[] = []
+  let currentSection: { heading: string; bodyLines: string[] } | undefined
+
+  lines.forEach((line) => {
+    const match = line.match(/^\s*\d+\.\s+(.+?)\s*$/)
+
+    if (match) {
+      currentSection = { heading: match[1], bodyLines: [] }
+      sections.push(currentSection)
+      return
+    }
+
+    if (currentSection) currentSection.bodyLines.push(line)
+  })
+
+  return sections.map((section, index) => {
+    const body = section.bodyLines.join('\n').trim()
+
+    return {
+      folderName: String(index + 1).padStart(3, '0'),
+      text: body ? `${section.heading}\n${body}` : section.heading,
+    }
+  })
+}
+
 function App() {
   const [folderCount, setFolderCount] = useState('10')
   const [error, setError] = useState('')
   const [isGenerating, setIsGenerating] = useState(false)
   const [cards, setCards] = useState<StoryCard[]>([])
+  const [pastedText, setPastedText] = useState('')
   const [uploadError, setUploadError] = useState('')
   const [isReading, setIsReading] = useState(false)
   const cardsRef = useRef<StoryCard[]>([])
 
   const numberOfFolders = Number(folderCount)
+  const pastedCardCount = parsePastedCards(pastedText).length
 
   useEffect(() => {
     cardsRef.current = cards
@@ -58,6 +87,13 @@ function App() {
   }, [cards.length])
 
   const downloadZip = async () => {
+    const pastedCards = parsePastedCards(pastedText)
+
+    if (pastedText.trim() && pastedCards.length === 0) {
+      setError('Use a numbered heading for each card, for example “1. My heading”.')
+      return
+    }
+
     if (!Number.isInteger(numberOfFolders) || numberOfFolders < 1) {
       setError('Enter a whole number greater than zero.')
       return
@@ -74,11 +110,17 @@ function App() {
     try {
       const zip = new JSZip()
 
-      for (let index = 1; index <= numberOfFolders; index += 1) {
-        const folderName = String(index).padStart(3, '0')
+      const folders = pastedCards.length > 0
+        ? pastedCards
+        : Array.from({ length: numberOfFolders }, (_, index) => ({
+          folderName: String(index + 1).padStart(3, '0'),
+          text: '',
+        }))
+
+      folders.forEach(({ folderName, text }) => {
         zip.folder(folderName)
-        zip.file(`${folderName}/text.txt`, '')
-      }
+        zip.file(`${folderName}/text.txt`, text)
+      })
 
       const zipBlob = await zip.generateAsync({ type: 'blob' })
       const downloadUrl = URL.createObjectURL(zipBlob)
@@ -196,14 +238,38 @@ function App() {
       <section className="printer-card" aria-labelledby="printer-title">
         <div className="card-intro">
           <span className="step-label">01 / Prepare your set</span>
-          <h2 id="printer-title">Create your story card folders</h2>
+          <h2 id="printer-title">Create your story cards from text</h2>
           <p>
-            Choose how many folders you need. We&apos;ll package them into one ZIP,
-            numbered from <strong>001</strong> onward.
+            Paste your numbered card text below. Each numbered heading becomes a
+            folder and the content below it is written to that folder&apos;s <code>text.txt</code>.
           </p>
         </div>
 
         <div className="form-area">
+          <label htmlFor="source-text">Paste numbered card text</label>
+          <textarea
+            id="source-text"
+            className="source-textarea"
+            value={pastedText}
+            onChange={(event) => {
+              setPastedText(event.target.value)
+              setError('')
+            }}
+            placeholder={'1. Card heading\n\nCard text goes here.\n\n2. Another heading\n\nMore text...'}
+            rows={10}
+            aria-describedby={error ? 'form-error' : 'source-hint'}
+          />
+          <p id="source-hint" className="field-hint">
+            The text after the number and period becomes the header. Everything until
+            the next numbered heading becomes the text content.
+          </p>
+          {pastedText.trim() && (
+            <p className="field-hint">
+              {pastedCardCount} {pastedCardCount === 1 ? 'card' : 'cards'} detected.
+            </p>
+          )}
+
+          <div className="folder-count-option">
           <label htmlFor="folder-count">Number of folders</label>
           <div className="input-row">
             <input
@@ -227,8 +293,9 @@ function App() {
               <span aria-hidden="true">↗</span>
             </button>
           </div>
+          </div>
           <p id="folder-hint" className="field-hint">
-            Each folder includes an empty <code>text.txt</code> file.
+            Leave the paste area empty to create blank folders instead.
           </p>
           <p id="folder-hint-2" className="field-hint">
             The first line will be the header, the rest the content.
