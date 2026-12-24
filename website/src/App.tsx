@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import JSZip from 'jszip'
 import './App.css'
 
@@ -9,13 +9,15 @@ type StoryCard = {
   folderName: string
   text: string
   imageUrl?: string
+  imageBlob?: Blob
+  imageName?: string
 }
 
 function splitStoryText(text: string) {
   const [heading = '', ...bodyLines] = text.split(/\r?\n/)
 
   return {
-    heading: heading.trim() || 'No text found in this folder.',
+    heading: heading.trim(),
     body: bodyLines.join('\n').trim(),
   }
 }
@@ -27,16 +29,33 @@ function App() {
   const [cards, setCards] = useState<StoryCard[]>([])
   const [uploadError, setUploadError] = useState('')
   const [isReading, setIsReading] = useState(false)
+  const cardsRef = useRef<StoryCard[]>([])
 
   const numberOfFolders = Number(folderCount)
 
   useEffect(() => {
+    cardsRef.current = cards
+  }, [cards])
+
+  useEffect(() => {
     return () => {
-      cards.forEach((card) => {
+      cardsRef.current.forEach((card) => {
         if (card.imageUrl) URL.revokeObjectURL(card.imageUrl)
       })
     }
-  }, [cards])
+  }, [])
+
+  useEffect(() => {
+    if (cards.length === 0) return undefined
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+
+    window.addEventListener('beforeunload', handleBeforeUnload)
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload)
+  }, [cards.length])
 
   const downloadZip = async () => {
     if (!Number.isInteger(numberOfFolders) || numberOfFolders < 1) {
@@ -78,6 +97,42 @@ function App() {
     }
   }
 
+  const downloadCurrentZip = async () => {
+    if (cards.length === 0) return
+
+    setError('')
+    setIsGenerating(true)
+
+    try {
+      const zip = new JSZip()
+
+      cards.forEach((card) => {
+        const folderName = card.folderName
+        zip.folder(folderName)
+        zip.file(`${folderName}/text.txt`, card.text)
+
+        if (card.imageBlob && card.imageName) {
+          zip.file(`${folderName}/${card.imageName}`, card.imageBlob)
+        }
+      })
+
+      const zipBlob = await zip.generateAsync({ type: 'blob' })
+      const downloadUrl = URL.createObjectURL(zipBlob)
+      const link = document.createElement('a')
+
+      link.href = downloadUrl
+      link.download = 'story-cards-current-state.zip'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 100)
+    } catch {
+      setError('The current ZIP could not be created. Please try again.')
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
   const readZip = async (file: File) => {
     setUploadError('')
     setIsReading(true)
@@ -109,11 +164,11 @@ function App() {
           )
 
           const text = textEntry ? await textEntry.async('string') : ''
-          const imageUrl = imageEntry
-            ? URL.createObjectURL(await imageEntry.async('blob'))
-            : undefined
+          const imageBlob = imageEntry ? await imageEntry.async('blob') : undefined
+          const imageUrl = imageBlob ? URL.createObjectURL(imageBlob) : undefined
+          const imageName = imageEntry?.name.split('/').pop()
 
-          return { folderName, text, imageUrl }
+          return { folderName, text, imageUrl, imageBlob, imageName }
         }),
       )
 
@@ -220,6 +275,17 @@ function App() {
             {isReading ? 'Reading ZIP…' : 'Upload completed ZIP'}
             <span aria-hidden="true">↑</span>
           </label>
+          {cards.length > 0 && (
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={downloadCurrentZip}
+              disabled={isGenerating}
+            >
+              {isGenerating ? 'Creating ZIP…' : 'Download current ZIP'}
+              <span aria-hidden="true">↗</span>
+            </button>
+          )}
         </div>
 
         {uploadError && <p className="form-error" role="alert">{uploadError}</p>}
@@ -232,8 +298,41 @@ function App() {
               return (
                 <article className="story-card" key={card.folderName}>
                   <div className="story-copy">
-                    <h3 className="story-title">{heading}</h3>
-                    {body && <p>{body}</p>}
+                    <div className="story-editor">
+                      <label className="story-field story-heading-field">
+                        <span>Header</span>
+                        <input
+                          type="text"
+                          value={heading}
+                          onChange={(event) => {
+                            const nextHeading = event.target.value
+                            setCards((currentCards) => currentCards.map((currentCard) => (
+                              currentCard.folderName === card.folderName
+                                ? { ...currentCard, text: body ? `${nextHeading}\n${body}` : nextHeading }
+                                : currentCard
+                            )))
+                          }}
+                        />
+                      </label>
+                      <label className="story-field">
+                        <span>Text</span>
+                        <textarea
+                          value={body}
+                          onChange={(event) => {
+                            const nextBody = event.target.value
+                            setCards((currentCards) => currentCards.map((currentCard) => (
+                              currentCard.folderName === card.folderName
+                                ? { ...currentCard, text: heading ? `${heading}\n${nextBody}` : nextBody }
+                                : currentCard
+                            )))
+                          }}
+                        />
+                      </label>
+                    </div>
+                    <div className="story-print-content">
+                      <h3 className="story-title">{heading || 'No text found in this folder.'}</h3>
+                      {body && <p>{body}</p>}
+                    </div>
                   </div>
                   <div className="story-image">
                     {card.imageUrl ? (

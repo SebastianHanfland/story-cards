@@ -281,6 +281,21 @@ button:disabled {
   border-color: var(--peach);
 }
 
+.secondary-button {
+  min-height: 46px;
+  padding: 0 16px;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  font-size: 13px;
+}
+
+.secondary-button:hover:not(:disabled) {
+  color: var(--peach);
+  background: var(--card);
+  border-color: var(--peach);
+}
+
 .upload-section > .form-error {
   margin-top: 16px;
 }
@@ -330,6 +345,46 @@ button:disabled {
   color: var(--ink);
   font-size: 19px;
   line-height: 1.15;
+}
+
+.story-print-content {
+  display: none;
+}
+
+.story-field {
+  display: block;
+  color: var(--muted);
+  font: 700 10px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.story-field span {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.story-field input,
+.story-field textarea {
+  width: 100%;
+  min-height: 0;
+  padding: 8px 9px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font: 14px/1.4 var(--sans);
+  letter-spacing: normal;
+  text-transform: none;
+  resize: vertical;
+}
+
+.story-field textarea {
+  min-height: 96px;
+}
+
+.story-heading-field {
+  margin-bottom: 13px;
 }
 
 .story-copy p {
@@ -477,6 +532,14 @@ footer {
     font-family: Georgia, "Times New Roman", serif;
     font-size: 21pt;
     line-height: 1.15;
+  }
+
+  .story-editor {
+    display: none;
+  }
+
+  .story-print-content {
+    display: block;
   }
 
   .story-copy p {
