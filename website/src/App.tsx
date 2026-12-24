@@ -1,15 +1,33 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import JSZip from 'jszip'
 import './App.css'
 
 const MAX_FOLDERS = 999
+const IMAGE_EXTENSIONS = /\.(avif|gif|jpe?g|png|svg|webp)$/i
+
+type StoryCard = {
+  folderName: string
+  text: string
+  imageUrl?: string
+}
 
 function App() {
   const [folderCount, setFolderCount] = useState('10')
   const [error, setError] = useState('')
   const [isGenerating, setIsGenerating] = useState(false)
+  const [cards, setCards] = useState<StoryCard[]>([])
+  const [uploadError, setUploadError] = useState('')
+  const [isReading, setIsReading] = useState(false)
 
   const numberOfFolders = Number(folderCount)
+
+  useEffect(() => {
+    return () => {
+      cards.forEach((card) => {
+        if (card.imageUrl) URL.revokeObjectURL(card.imageUrl)
+      })
+    }
+  }, [cards])
 
   const downloadZip = async () => {
     if (!Number.isInteger(numberOfFolders) || numberOfFolders < 1) {
@@ -29,7 +47,9 @@ function App() {
       const zip = new JSZip()
 
       for (let index = 1; index <= numberOfFolders; index += 1) {
-        zip.folder(String(index).padStart(3, '0'))
+        const folderName = String(index).padStart(3, '0')
+        zip.folder(folderName)
+        zip.file(`${folderName}/text.txt`, '')
       }
 
       const zipBlob = await zip.generateAsync({ type: 'blob' })
@@ -41,11 +61,59 @@ function App() {
       document.body.appendChild(link)
       link.click()
       link.remove()
-      URL.revokeObjectURL(downloadUrl)
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 100)
     } catch {
       setError('The ZIP could not be created. Please try again.')
     } finally {
       setIsGenerating(false)
+    }
+  }
+
+  const readZip = async (file: File) => {
+    setUploadError('')
+    setIsReading(true)
+
+    try {
+      const zip = await JSZip.loadAsync(file)
+      const entries = Object.values(zip.files)
+      const folderNames = [...new Set(
+        entries
+          .map((entry) => entry.name.split('/').filter(Boolean)[0])
+          .filter((name): name is string => Boolean(name) && /^\d+$/.test(name)),
+      )].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+
+      if (folderNames.length === 0) {
+        throw new Error('No numbered folders found')
+      }
+
+      const nextCards = await Promise.all(
+        folderNames.map(async (folderName) => {
+          const folderPrefix = `${folderName}/`
+          const textEntry = entries.find(
+            (entry) => entry.name.toLowerCase() === `${folderPrefix}text.txt`.toLowerCase(),
+          )
+          const imageEntry = entries.find(
+            (entry) =>
+              !entry.dir &&
+              entry.name.startsWith(folderPrefix) &&
+              IMAGE_EXTENSIONS.test(entry.name),
+          )
+
+          const text = textEntry ? await textEntry.async('string') : ''
+          const imageUrl = imageEntry
+            ? URL.createObjectURL(await imageEntry.async('blob'))
+            : undefined
+
+          return { folderName, text, imageUrl }
+        }),
+      )
+
+      setCards(nextCards)
+    } catch {
+      setCards([])
+      setUploadError('That ZIP does not contain numbered story card folders.')
+    } finally {
+      setIsReading(false)
     }
   }
 
@@ -96,7 +164,7 @@ function App() {
             </button>
           </div>
           <p id="folder-hint" className="field-hint">
-            Folders will be named 001, 002, 003 … up to {String(MAX_FOLDERS)}.
+            Each folder includes an empty <code>text.txt</code> file.
           </p>
           {error && (
             <p id="form-error" className="form-error" role="alert">
@@ -109,12 +177,56 @@ function App() {
           <span className="preview-label">ZIP preview</span>
           <div className="folder-list">
             <span>story-cards.zip</span>
-            <span>├── 001/</span>
-            <span>├── 002/</span>
-            <span>├── 003/</span>
+            <span>├── 001/text.txt</span>
+            <span>├── 002/text.txt</span>
+            <span>├── 003/text.txt</span>
             <span>└── …</span>
           </div>
         </div>
+      </section>
+
+      <section className="upload-section" aria-labelledby="upload-title">
+        <div className="upload-heading">
+          <div>
+            <span className="step-label">02 / Review your set</span>
+            <h2 id="upload-title">See your story cards</h2>
+            <p>Upload a completed ZIP to view each picture beside its text.</p>
+          </div>
+          <label className="upload-button">
+            <input
+              type="file"
+              accept=".zip,application/zip"
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                if (file) readZip(file)
+              }}
+            />
+            {isReading ? 'Reading ZIP…' : 'Upload completed ZIP'}
+            <span aria-hidden="true">↑</span>
+          </label>
+        </div>
+
+        {uploadError && <p className="form-error" role="alert">{uploadError}</p>}
+
+        {cards.length > 0 && (
+          <div className="story-card-grid">
+            {cards.map((card) => (
+              <article className="story-card" key={card.folderName}>
+                <div className="story-image">
+                  {card.imageUrl ? (
+                    <img src={card.imageUrl} alt={`Story card ${card.folderName}`} />
+                  ) : (
+                    <span>No picture found</span>
+                  )}
+                </div>
+                <div className="story-copy">
+                  <span className="card-number">{card.folderName}</span>
+                  <p>{card.text || 'No text found in this folder.'}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
 
       <footer>
