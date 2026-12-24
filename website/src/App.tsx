@@ -175,6 +175,9 @@ function App() {
           <p id="folder-hint" className="field-hint">
             Each folder includes an empty <code>text.txt</code> file.
           </p>
+          <p id="folder-hint-2" className="field-hint">
+            The first line will be the header, the rest the content.
+          </p>
           {error && (
             <p id="form-error" className="form-error" role="alert">
               {error}
