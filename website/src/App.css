@@ -542,6 +542,13 @@ footer {
   .story-copy {
     overflow: hidden;
     padding: 2mm;
+    background: #000;
+  }
+
+  .story-print-content {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 8mm 7mm;
     color: #44331e;
     background-color: #e7c98d;
     background-image:
