@@ -527,16 +527,16 @@ footer {
 
   .story-card-grid {
     display: grid;
-    grid-template-columns: 241.5mm;
+    grid-template-columns: var(--print-total-width);
     gap: 4mm;
     margin: 0;
   }
 
   .story-card {
-    width: 241.5mm;
-    height: 91mm;
-    min-height: 91mm;
-    grid-template-columns: 66mm 135.5mm;
+    width: var(--print-total-width);
+    height: var(--print-card-height);
+    min-height: var(--print-card-height);
+    grid-template-columns: var(--print-text-width) var(--print-image-width);
     column-gap: 40mm;
     overflow: hidden;
     background: #fff;
@@ -559,12 +559,12 @@ footer {
 
   .story-image {
     background: #000;
-    padding: 2mm;
+    padding: var(--print-black-padding);
   }
 
   .story-copy {
     overflow: hidden;
-    padding: 2mm;
+    padding: var(--print-black-padding);
     background: #000;
   }
 

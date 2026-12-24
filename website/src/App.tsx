@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import JSZip from 'jszip'
 import './App.css'
 
@@ -57,12 +57,29 @@ function App() {
   const [pastedText, setPastedText] = useState('')
   const [printHeaderSize, setPrintHeaderSize] = useState('19')
   const [printBodySize, setPrintBodySize] = useState('13')
+  const [printTextWidth, setPrintTextWidth] = useState('66')
+  const [printImageWidth, setPrintImageWidth] = useState('135.5')
+  const [printCardHeight, setPrintCardHeight] = useState('91')
+  const [printBlackPadding, setPrintBlackPadding] = useState('2')
   const [uploadError, setUploadError] = useState('')
   const [isReading, setIsReading] = useState(false)
   const cardsRef = useRef<StoryCard[]>([])
 
   const numberOfFolders = Number(folderCount)
   const pastedCardCount = parsePastedCards(pastedText).length
+  const textWidthMm = Number.isFinite(Number(printTextWidth)) && Number(printTextWidth) > 0
+    ? Number(printTextWidth)
+    : 66
+  const imageWidthMm = Number.isFinite(Number(printImageWidth)) && Number(printImageWidth) > 0
+    ? Number(printImageWidth)
+    : 135.5
+  const cardHeightMm = Number.isFinite(Number(printCardHeight)) && Number(printCardHeight) > 0
+    ? Number(printCardHeight)
+    : 91
+  const blackPaddingMm = Number.isFinite(Number(printBlackPadding)) && Number(printBlackPadding) >= 0
+    ? Number(printBlackPadding)
+    : 2
+  const printTotalWidthMm = textWidthMm + imageWidthMm + 40
 
   useEffect(() => {
     cardsRef.current = cards
@@ -317,6 +334,50 @@ function App() {
                 onChange={(event) => setPrintBodySize(event.target.value)}
               />
             </label>
+            <label htmlFor="print-text-width">
+              Text width (mm)
+              <input
+                id="print-text-width"
+                type="number"
+                min="1"
+                step="0.5"
+                value={printTextWidth}
+                onChange={(event) => setPrintTextWidth(event.target.value)}
+              />
+            </label>
+            <label htmlFor="print-image-width">
+              Image width (mm)
+              <input
+                id="print-image-width"
+                type="number"
+                min="1"
+                step="0.5"
+                value={printImageWidth}
+                onChange={(event) => setPrintImageWidth(event.target.value)}
+              />
+            </label>
+            <label htmlFor="print-card-height">
+              Card height (mm)
+              <input
+                id="print-card-height"
+                type="number"
+                min="1"
+                step="0.5"
+                value={printCardHeight}
+                onChange={(event) => setPrintCardHeight(event.target.value)}
+              />
+            </label>
+            <label htmlFor="print-black-padding">
+              Black padding (mm)
+              <input
+                id="print-black-padding"
+                type="number"
+                min="0"
+                step="0.5"
+                value={printBlackPadding}
+                onChange={(event) => setPrintBlackPadding(event.target.value)}
+              />
+            </label>
           </div>
           <button
             type="button"
@@ -421,7 +482,16 @@ function App() {
         {uploadError && <p className="form-error" role="alert">{uploadError}</p>}
 
         {cards.length > 0 && (
-          <div className="story-card-grid">
+          <div
+            className="story-card-grid"
+            style={{
+              '--print-total-width': `${printTotalWidthMm}mm`,
+              '--print-text-width': `${textWidthMm}mm`,
+              '--print-image-width': `${imageWidthMm}mm`,
+              '--print-card-height': `${cardHeightMm}mm`,
+              '--print-black-padding': `${blackPaddingMm}mm`,
+            } as CSSProperties}
+          >
             {cards.map((card) => {
               const { heading, body } = splitStoryText(card.text)
 
