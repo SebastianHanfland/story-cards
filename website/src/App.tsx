@@ -86,14 +86,7 @@ function App() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
   }, [cards.length])
 
-  const downloadZip = async () => {
-    const pastedCards = parsePastedCards(pastedText)
-
-    if (pastedText.trim() && pastedCards.length === 0) {
-      setError('Use a numbered heading for each card, for example “1. My heading”.')
-      return
-    }
-
+  const downloadNumberedZip = async () => {
     if (!Number.isInteger(numberOfFolders) || numberOfFolders < 1) {
       setError('Enter a whole number greater than zero.')
       return
@@ -110,12 +103,10 @@ function App() {
     try {
       const zip = new JSZip()
 
-      const folders = pastedCards.length > 0
-        ? pastedCards
-        : Array.from({ length: numberOfFolders }, (_, index) => ({
-          folderName: String(index + 1).padStart(3, '0'),
-          text: '',
-        }))
+      const folders = Array.from({ length: numberOfFolders }, (_, index) => ({
+        folderName: String(index + 1).padStart(3, '0'),
+        text: '',
+      }))
 
       folders.forEach(({ folderName, text }) => {
         zip.folder(folderName)
@@ -127,13 +118,49 @@ function App() {
       const link = document.createElement('a')
 
       link.href = downloadUrl
-      link.download = `story-cards-${String(numberOfFolders).padStart(3, '0')}.zip`
+      link.download = `story-cards-numbered-${String(numberOfFolders).padStart(3, '0')}.zip`
       document.body.appendChild(link)
       link.click()
       link.remove()
       window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 100)
     } catch {
       setError('The ZIP could not be created. Please try again.')
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  const downloadParsedZip = async () => {
+    const parsedCards = parsePastedCards(pastedText)
+
+    if (parsedCards.length === 0) {
+      setError('Paste numbered card text before downloading the parsed ZIP.')
+      return
+    }
+
+    setError('')
+    setIsGenerating(true)
+
+    try {
+      const zip = new JSZip()
+
+      parsedCards.forEach(({ folderName, text }) => {
+        zip.folder(folderName)
+        zip.file(`${folderName}/text.txt`, text)
+      })
+
+      const zipBlob = await zip.generateAsync({ type: 'blob' })
+      const downloadUrl = URL.createObjectURL(zipBlob)
+      const link = document.createElement('a')
+
+      link.href = downloadUrl
+      link.download = `story-cards-parsed-${String(parsedCards.length).padStart(3, '0')}.zip`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 100)
+    } catch {
+      setError('The parsed ZIP could not be created. Please try again.')
     } finally {
       setIsGenerating(false)
     }
@@ -263,6 +290,14 @@ function App() {
             The text after the number and period becomes the header. Everything until
             the next numbered heading becomes the text content.
           </p>
+          <button
+            type="button"
+            onClick={downloadParsedZip}
+            disabled={isGenerating || pastedCardCount === 0}
+          >
+            {isGenerating ? 'Creating ZIP…' : 'Download parsed ZIP'}
+            <span aria-hidden="true">↗</span>
+          </button>
           {pastedText.trim() && (
             <p className="field-hint">
               {pastedCardCount} {pastedCardCount === 1 ? 'card' : 'cards'} detected.
@@ -284,12 +319,12 @@ function App() {
                 setError('')
               }}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') downloadZip()
+                if (event.key === 'Enter') downloadNumberedZip()
               }}
               aria-describedby={error ? 'form-error' : 'folder-hint'}
             />
-            <button type="button" onClick={downloadZip} disabled={isGenerating}>
-              {isGenerating ? 'Creating ZIP…' : 'Download ZIP'}
+            <button type="button" onClick={downloadNumberedZip} disabled={isGenerating}>
+              {isGenerating ? 'Creating ZIP…' : 'Download numbered ZIP'}
               <span aria-hidden="true">↗</span>
             </button>
           </div>
