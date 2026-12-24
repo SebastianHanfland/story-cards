@@ -55,6 +55,8 @@ function App() {
   const [isGenerating, setIsGenerating] = useState(false)
   const [cards, setCards] = useState<StoryCard[]>([])
   const [pastedText, setPastedText] = useState('')
+  const [printHeaderSize, setPrintHeaderSize] = useState('19')
+  const [printBodySize, setPrintBodySize] = useState('13')
   const [uploadError, setUploadError] = useState('')
   const [isReading, setIsReading] = useState(false)
   const cardsRef = useRef<StoryCard[]>([])
@@ -290,6 +292,32 @@ function App() {
             The text after the number and period becomes the header. Everything until
             the next numbered heading becomes the text content.
           </p>
+          <div className="print-settings" aria-label="Print text settings">
+            <label htmlFor="print-header-size">
+              Print header size (pt)
+              <input
+                id="print-header-size"
+                type="number"
+                min="6"
+                max="72"
+                step="1"
+                value={printHeaderSize}
+                onChange={(event) => setPrintHeaderSize(event.target.value)}
+              />
+            </label>
+            <label htmlFor="print-body-size">
+              Print content size (pt)
+              <input
+                id="print-body-size"
+                type="number"
+                min="6"
+                max="48"
+                step="1"
+                value={printBodySize}
+                onChange={(event) => setPrintBodySize(event.target.value)}
+              />
+            </label>
+          </div>
           <button
             type="button"
             onClick={downloadParsedZip}
@@ -432,8 +460,13 @@ function App() {
                       </label>
                     </div>
                     <div className="story-print-content">
-                      <h3 className="story-title">{heading || 'No text found in this folder.'}</h3>
-                      {body && <p>{body}</p>}
+                      <h3
+                        className="story-title"
+                        style={{ fontSize: `${printHeaderSize}pt` }}
+                      >
+                        {heading || 'No text found in this folder.'}
+                      </h3>
+                      {body && <p style={{ fontSize: `${printBodySize}pt` }}>{body}</p>}
                     </div>
                   </div>
                   <div className="story-image">

@@ -131,6 +131,29 @@
   margin-top: 24px;
 }
 
+.print-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 20px 0 16px;
+}
+
+.print-settings label {
+  margin: 0;
+  color: var(--muted);
+  font: 700 11px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.print-settings input {
+  width: 90px;
+  min-height: 42px;
+  display: block;
+  margin-top: 7px;
+  font-size: 15px;
+}
+
 .input-row {
   display: flex;
   max-width: 610px;
@@ -548,7 +571,7 @@ footer {
   .story-print-content {
     height: 100%;
     box-sizing: border-box;
-    padding: 8mm 7mm;
+    padding: 4mm 3.5mm;
     color: #44331e;
     background-color: #e7c98d;
     background-image:
@@ -560,7 +583,7 @@ footer {
   }
 
   .story-title {
-    margin-bottom: 5mm;
+    margin-bottom: 2.5mm;
     color: #382817;
     font-family: Georgia, "Times New Roman", serif;
     font-size: 21pt;
