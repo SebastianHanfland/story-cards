@@ -349,14 +349,14 @@ button:disabled {
 
 .story-card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: 1fr;
   gap: 18px;
   margin-top: 28px;
 }
 
 .story-card {
   display: grid;
-  grid-template-columns: 1fr minmax(110px, 42%);
+  grid-template-columns: 1fr 1fr;
   overflow: hidden;
   min-height: 180px;
   background: var(--card);
