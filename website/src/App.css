@@ -425,17 +425,17 @@ footer {
 
   .story-card-grid {
     display: grid;
-    grid-template-columns: 201.5mm;
+    grid-template-columns: 241.5mm;
     gap: 4mm;
     margin: 0;
   }
 
   .story-card {
-    width: 201.5mm;
+    width: 241.5mm;
     height: 91mm;
     min-height: 91mm;
     grid-template-columns: 66mm 135.5mm;
-    gap: 0;
+    column-gap: 40mm;
     overflow: hidden;
     background: #000;
     border: 0;
