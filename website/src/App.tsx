@@ -11,6 +11,8 @@ type StoryCard = {
   imageUrl?: string
   imageBlob?: Blob
   imageName?: string
+  printHeaderSize?: string
+  printBodySize?: string
 }
 
 function splitStoryText(text: string) {
@@ -494,6 +496,8 @@ function App() {
           >
             {cards.map((card) => {
               const { heading, body } = splitStoryText(card.text)
+              const effectiveHeaderSize = card.printHeaderSize || printHeaderSize
+              const effectiveBodySize = card.printBodySize || printBodySize
 
               return (
                 <article className="story-card" key={card.folderName}>
@@ -528,15 +532,55 @@ function App() {
                           }}
                         />
                       </label>
+                      <div className="story-print-overrides">
+                        <label className="story-field">
+                          <span>Print header (pt)</span>
+                          <input
+                            type="number"
+                            min="6"
+                            max="72"
+                            step="1"
+                            value={card.printHeaderSize ?? ''}
+                            placeholder={printHeaderSize}
+                            onChange={(event) => {
+                              const nextSize = event.target.value
+                              setCards((currentCards) => currentCards.map((currentCard) => (
+                                currentCard.folderName === card.folderName
+                                  ? { ...currentCard, printHeaderSize: nextSize }
+                                  : currentCard
+                              )))
+                            }}
+                          />
+                        </label>
+                        <label className="story-field">
+                          <span>Print text (pt)</span>
+                          <input
+                            type="number"
+                            min="6"
+                            max="48"
+                            step="1"
+                            value={card.printBodySize ?? ''}
+                            placeholder={printBodySize}
+                            onChange={(event) => {
+                              const nextSize = event.target.value
+                              setCards((currentCards) => currentCards.map((currentCard) => (
+                                currentCard.folderName === card.folderName
+                                  ? { ...currentCard, printBodySize: nextSize }
+                                  : currentCard
+                              )))
+                            }}
+                          />
+                        </label>
+                      </div>
                     </div>
                     <div className="story-print-content">
                       <h3
                         className="story-title"
-                        style={{ fontSize: `${printHeaderSize}pt` }}
+                        style={{ fontSize: `${effectiveHeaderSize}pt` }}
                       >
                         {heading || 'No text found in this folder.'}
                       </h3>
-                      {body && <p style={{ fontSize: `${printBodySize}pt` }}>{body}</p>}
+                      {body && <p style={{ fontSize: `${effectiveBodySize}pt` }}>{body}</p>}
                     </div>
                   </div>
                   <div className="story-image">
