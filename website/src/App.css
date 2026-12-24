@@ -529,17 +529,19 @@ footer {
     width: auto;
     height: auto;
     min-height: 0;
-    margin: 2mm;
+    margin: 0;
     border-radius: 0;
+    box-sizing: border-box;
   }
 
   .story-image {
     background: #000;
+    padding: 2mm;
   }
 
   .story-copy {
     overflow: hidden;
-    padding: 8mm 7mm;
+    padding: 2mm;
     color: #44331e;
     background-color: #e7c98d;
     background-image:
